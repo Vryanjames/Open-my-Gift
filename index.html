@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Gift For You</title>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Playfair+Display:wght@500;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { height: 100vh; overflow: hidden; background: #d3e3e5; color: #4a2b2b; font-family: "Playfair Display", Georgia, serif; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible { outline: 3px dashed #8e2434; outline-offset: 3px; }
+
+/* every page is a 1280x720 canvas scaled to fit the screen */
+#stage { position: fixed; left: 50%; top: 50%; width: 1280px; height: 720px; transform: translate(-50%,-50%) scale(var(--s,1)); }
+.page { position: absolute; inset: 0; display: none; }
+.page.active { display: block; animation: pageIn .6s ease both; }
+#boxPage { scale: .91; transform-origin: 50% 0; }
+@keyframes pageIn { from { opacity: 0; transform: scale(.96); } }
+.a { position: absolute; display: block; }
+.a > svg { width: 100%; height: auto; display: block; overflow: visible; }
+.shadow { filter: drop-shadow(0 9px 8px rgba(60,30,15,.38)); }
+.title { position: absolute; left: 0; width: 100%; text-align: center; font: 700 62px "Mountains of Christmas", cursive; color: #8e2434; }
+.back { position: absolute; left: 26px; top: 18px; z-index: 30; font: 700 24px "Mountains of Christmas", cursive; color: #8e2434; text-decoration: underline; }
+.script { font-family: "Caveat", cursive; color: #8e2434; }
+.float { animation: float 4s ease-in-out infinite; }
+@keyframes float { 50% { translate: 0 -9px; } }
+.twinkle { animation: twinkle 3s ease-in-out infinite; }
+@keyframes twinkle { 50% { scale: .8; rotate: 18deg; } }
+
+/* ---------- box (shared by gift and open box) ---------- */
+.tray {
+  position: absolute; left: 190px; top: 48px; width: 900px; height: 620px;
+  border: 28px solid; border-color: #9a6031 #b67a42 #dca46b #c4874d; border-radius: 6px;
+  background:
+    radial-gradient(circle, #fff6df 2px, transparent 3px) 11px 7px / 67px 59px,
+    radial-gradient(circle, #f3cf8c 1.5px, transparent 2.5px) 30px 33px / 43px 71px,
+    linear-gradient(135deg, #bd8049, #cf945b 50%, #c0844c);
+  box-shadow: 0 32px 45px rgba(70,40,20,.4), inset 14px 18px 28px rgba(70,35,10,.42);
+}
+.item { z-index: 5; transition: scale .25s, translate .25s; }
+.item:hover, .item:focus-visible { scale: 1.07; translate: 0 -8px; z-index: 12; }
+.tip { position: absolute; left: 50%; bottom: -6px; translate: -50% 0; white-space: nowrap; background: #fbf5e9; border-radius: 20px; padding: 1px 16px; font: 700 23px "Caveat", cursive; color: #8e2434; box-shadow: 0 4px 8px rgba(0,0,0,.25); opacity: 0; transition: opacity .25s; }
+.item:hover .tip, .item:focus-visible .tip { opacity: 1; }
+
+/* ---------- lid ---------- */
+#lid {
+  position: absolute; inset: 40px 182px 44px; z-index: 20; border-radius: 8px;
+  background: linear-gradient(135deg, #dca269, #c98a50 55%, #b8773e);
+  box-shadow: 0 30px 50px rgba(70,40,20,.45), inset 0 0 0 3px #a96d38, inset 0 4px 0 6px rgba(255,225,185,.2);
+  transition: transform 1.1s cubic-bezier(.6,0,.3,1), opacity .5s ease .6s;
+}
+#lid::after { content: ""; position: absolute; inset: 20px; border: 2px solid #8b542a; outline: 1px solid #8b542a; outline-offset: -8px; }
+#lid.open { transform: translate(120px,-760px) rotate(16deg); opacity: 0; pointer-events: none; }
+.ribbon { position: absolute; z-index: 2; box-shadow: 0 4px 9px rgba(0,0,0,.4); }
+.ribbon.v { left: 410px; top: 0; bottom: 0; width: 78px; background: linear-gradient(90deg,#0b0b0b,#3a3a3d 35%,#151517 60%,#2b2b2e 85%,#0b0b0b); }
+.ribbon.h { top: 283px; left: 0; right: 0; height: 78px; background: linear-gradient(#0b0b0b,#3a3a3d 35%,#151517 60%,#2b2b2e 85%,#0b0b0b); }
+#hint { position: absolute; bottom: -62px; width: 100%; text-align: center; z-index: 21; font: 700 36px "Caveat", cursive; color: #8e2434; animation: blink 1.6s infinite; }
+@keyframes blink { 50% { opacity: .35; } }
+
+/* ---------- polaroid / certificate ---------- */
+.polaroid { position: absolute; background: #fffdf8; padding: 11px 11px 46px; box-shadow: 0 10px 20px rgba(60,30,15,.3); }
+.polaroid img { display: block; width: 100%; height: 100%; object-fit: cover; background: #eab4bc; font-size: 12px; }
+.polaroid span { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font: 700 26px "Caveat", cursive; color: #8e2434; }
+.paper { position: absolute; background: radial-gradient(ellipse at center, #fffdf8 55%, #f3e9d8); box-shadow: 0 16px 34px rgba(60,40,30,.24); }
+#award .line { position: absolute; left: 180px; width: 800px; text-align: center; font-size: 27px; letter-spacing: 1px; }
+
+/* ---------- songs ---------- */
+.song { position: absolute; width: 390px; height: 150px; display: flex; align-items: center; text-align: left; }
+.song .art { position: absolute; left: 0; top: 10px; width: 130px; height: 130px; object-fit: cover; z-index: 2; background: #eab4bc; box-shadow: 5px 8px 14px rgba(50,20,20,.35); font-size: 12px; }
+.disc { position: absolute; border-radius: 50%; background: radial-gradient(circle, #d3e3e5 0 4%, #8e2434 5% 17%, transparent 18%), conic-gradient(transparent 0 40deg, rgba(255,255,255,.14) 60deg, transparent 80deg 220deg, rgba(255,255,255,.14) 240deg, transparent 260deg), repeating-radial-gradient(circle, #111 0 2px, #272729 3px 4px); }
+.song .disc { left: 55px; top: 13px; width: 124px; height: 124px; transition: left .35s; }
+.song:hover .disc { left: 70px; }
+.song.playing .disc { left: 70px; animation: spin 2.4s linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+.song .info { margin-left: 210px; }
+.song b { display: block; font-size: 26px; color: #8e2434; }
+.song small { font: 500 24px "Caveat", cursive; }
+
+/* ---------- memories ---------- */
+.msg { position: absolute; width: 340px; font-size: 20px; line-height: 1.55; text-align: center; color: #7d2432; }
+
+/* ---------- letter ---------- */
+#card { left: 190px; top: 62px; width: 830px; height: 590px; background: linear-gradient(100deg,#f6ecd6,#fbf5e6 55%,#f3e7ce); rotate: -1deg; }
+#card::after { content: ""; position: absolute; left: 480px; top: 40px; bottom: 40px; border-left: 2px solid #c9b595; }
+#letterText { position: absolute; left: 42px; top: 38px; width: 405px; font: 500 28px/1.38 "Caveat", cursive; color: #4a2b2b; }
+.stamp { position: absolute; background: #fffaf0; padding: 10px; border: 5px dotted #d3e3e5; box-shadow: 0 8px 16px rgba(60,30,15,.3); }
+.stamp img { display: block; width: 100%; height: 100%; object-fit: cover; background: #eab4bc; border: 6px solid #8e2434; font-size: 12px; }
+#mailButton { left: 735px; top: 375px; width: 440px; rotate: 7deg; z-index: 6; transition: translate .5s; }
+#mailButton:hover { translate: 0 -14px; scale: 1.04; }
+
+/* ---------- flower bouquet surprise ---------- */
+#flowers { position: absolute; inset: -600px; z-index: 40; display: none; background: radial-gradient(circle at 50% 48%, #fff8f1 0, #f6dfe0 28%, #dcb6bd 60%); }
+#flowers.show { display: block; animation: fadein .8s ease both; }
+#flowers .inner { position: absolute; left: 600px; top: 600px; width: 1280px; height: 720px; }
+#flowers svg { position: absolute; left: 340px; top: 55px; width: 600px; height: 665px; overflow: visible; }
+#flowers h2 { position: absolute; top: 4px; width: 100%; text-align: center; font: 700 52px "Mountains of Christmas", cursive; color: #8e2434; z-index: 2; }
+#closeFlowers { position: absolute; right: 40px; bottom: 30px; z-index: 3; padding: 10px 24px; border-radius: 30px; background: #8e2434; color: #fff; font-size: 20px; }
+#flowers .side { position: absolute; width: 260px; text-align: center; font: 700 36px/1.3 "Caveat", cursive; color: #8e2434; }
+.draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: paint 1.4s ease-in-out forwards; }
+@keyframes paint { to { stroke-dashoffset: 0; } }
+.fade { opacity: 0; animation: fadein 1.2s ease-out .6s forwards; }
+@keyframes fadein { to { opacity: 1; } }
+.bloom { opacity: 0; animation: open 1.6s cubic-bezier(.2,.9,.3,1.2) forwards, sway 6s ease-in-out infinite alternate; }
+@keyframes open { from { opacity: 0; transform: scale(.1) rotate(-60deg); } to { opacity: 1; transform: none; } }
+@keyframes sway { from { rotate: -3deg; } to { rotate: 3deg; } }
+.petal { position: absolute; top: -40px; width: 18px; height: 24px; border-radius: 80% 0 80% 0; background: linear-gradient(#fbd0d0, #df5f7e); animation: fall linear infinite; pointer-events: none; }
+@keyframes fall { to { transform: translate(90px, 800px) rotate(540deg); } }
+#openMe { position: absolute; left: 760px; top: 668px; z-index: 7; font: 700 28px "Caveat", cursive; color: #8e2434; animation: blink 1.6s infinite; }
+
+.spark { position: fixed; pointer-events: none; z-index: 99; color: #8e2434; animation: burst 1.1s ease-out forwards; }
+@keyframes burst { to { transform: translate(var(--x), var(--y)) rotate(220deg) scale(.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .float, .twinkle, #hint { animation: none; } }
+</style>
+</head>
+<body>
+
+<!-- ========== ARTWORK (drawn once, reused) ========== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#7d5310"/><stop offset=".22" stop-color="#e0b14a"/><stop offset=".38" stop-color="#fff4bd"/><stop offset=".55" stop-color="#d39c2f"/><stop offset=".78" stop-color="#f6d477"/><stop offset="1" stop-color="#85580f"/></linearGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#9aa6ad"/><stop offset=".7" stop-color="#e8eef0"/><stop offset="1" stop-color="#6d777e"/></linearGradient>
+  <radialGradient id="lens" cx=".38" cy=".33"><stop offset="0" stop-color="#8fb8d6"/><stop offset=".35" stop-color="#2d4c6b"/><stop offset="1" stop-color="#07090f"/></radialGradient>
+
+  <symbol id="trophy" viewBox="0 0 260 360" overflow="visible">
+    <path d="M70 55C0 38 8 150 105 175M190 55c70-17 62 95-35 120" fill="none" stroke="url(#gold)" stroke-width="13" stroke-linecap="round"/>
+    <path d="M55 35h150c0 100-30 165-60 178h-30C85 200 55 135 55 35z" fill="url(#gold)"/>
+    <ellipse cx="130" cy="35" rx="77" ry="13" fill="url(#gold)"/><ellipse cx="130" cy="35" rx="64" ry="8" fill="#7d5310"/>
+    <path d="M115 210h30l-6 22 14 14-14 12 6 24h-30l6-24-14-12 14-14z" fill="url(#gold)"/>
+    <path d="M85 278h90l12 20H73z" fill="url(#gold)"/>
+    <path d="M65 298h130l8 52H57z" fill="#3d1d12"/><rect x="52" y="348" width="156" height="12" rx="4" fill="url(#gold)"/>
+    <rect x="88" y="310" width="84" height="28" rx="3" fill="url(#gold)"/>
+    <path d="M78 55c4 60 16 105 36 130" stroke="#fffbe0" stroke-width="9" fill="none" opacity=".7" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="camera" viewBox="0 0 340 230" overflow="visible">
+    <rect x="45" y="6" width="75" height="35" rx="7" fill="url(#metal)"/>
+    <rect x="6" y="32" width="328" height="190" rx="22" fill="#152630" stroke="url(#metal)" stroke-width="5"/>
+    <path d="M6 62h328v24H6z" fill="url(#metal)"/>
+    <rect x="26" y="102" width="62" height="34" rx="6" fill="url(#metal)"/><rect x="32" y="108" width="50" height="22" rx="3" fill="url(#lens)"/>
+    <circle cx="210" cy="132" r="80" fill="url(#metal)"/><circle cx="210" cy="132" r="64" fill="#11141a"/>
+    <circle cx="210" cy="132" r="53" fill="url(#metal)"/><circle cx="210" cy="132" r="45" fill="url(#lens)"/>
+    <circle cx="193" cy="114" r="10" fill="#fff" opacity=".65"/><circle cx="228" cy="150" r="5" fill="#fff" opacity=".4"/>
+    <circle cx="306" cy="104" r="8" fill="#c43c48"/>
+    <g fill="#fff"><circle cx="35" cy="170" r="2"/><circle cx="55" cy="190" r="3"/><circle cx="82" cy="165" r="2"/><circle cx="100" cy="202" r="2"/><circle cx="70" cy="209" r="1.5"/><circle cx="120" cy="178" r="1.5"/></g>
+    <path d="M52 148l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#fff"/>
+  </symbol>
+
+  <symbol id="tape" viewBox="0 0 300 190" overflow="visible">
+    <rect x="4" y="4" width="292" height="182" rx="14" fill="#a92f47" stroke="#f0a9b3" stroke-width="4"/>
+    <rect x="24" y="20" width="252" height="118" rx="8" fill="#f9e3e4"/>
+    <path d="M24 108h252M24 122h252" stroke="#c9596b" stroke-width="5"/>
+    <text x="150" y="48" text-anchor="middle" font-size="30" font-weight="bold" fill="#8e2434" font-family="Georgia,serif">I LOVE YOU</text>
+    <rect x="62" y="58" width="176" height="44" rx="22" fill="#591622"/>
+    <g fill="#fff" stroke="#c9596b" stroke-width="6" stroke-dasharray="5 5"><circle cx="87" cy="80" r="15"/><circle cx="213" cy="80" r="15"/></g>
+    <rect x="122" y="68" width="56" height="24" fill="#b87480"/>
+    <path d="M60 186l17-38h146l17 38z" fill="#7c1f33"/>
+    <g fill="#f9e3e4"><circle cx="20" cy="170" r="5"/><circle cx="280" cy="170" r="5"/><circle cx="105" cy="168" r="6"/><circle cx="195" cy="168" r="6"/></g>
+  </symbol>
+
+  <symbol id="envelope" viewBox="0 0 340 230" overflow="visible">
+    <rect x="3" y="3" width="334" height="224" rx="5" fill="#e4a9b2"/>
+    <path d="M3 227l140-125q27-20 54 0l140 125z" fill="#ecb8bf" stroke="#c4808b"/>
+    <path d="M3 3l143 134q24 19 48 0L337 3z" fill="#f2c3c9" stroke="#c4808b" stroke-width="1.5"/>
+    <g fill="none" stroke="#85525a" stroke-width="1.8"><path d="M170 62c-20-28-62-36-78-20 17 0 12 11 28 14-13 5-2 13 14 13-7 9 17 15 36 3M170 62c20-28 62-36 78-20-17 0-12 11-28 14 13 5 2 13-14 13 7 9-17 15-36 3"/></g>
+    <path d="M170 90c-30-18-27-44-10-44 6 0 10 5 10 9 0-4 4-9 10-9 17 0 20 26-10 44z" fill="#8e2434"/>
+    <circle cx="170" cy="143" r="27" fill="#a9ccd8" stroke="#7fa9b8" stroke-width="5"/>
+    <path d="M170 156c-22-14-18-30-7-30 4 0 7 3 7 6 0-3 3-6 7-6 11 0 15 16-7 30z" fill="#fff"/>
+    <text x="262" y="180" font-size="36" fill="#6b2a35" font-family="Caveat,cursive" transform="rotate(-8 270 190)">love</text>
+    <text x="278" y="210" font-size="36" fill="#6b2a35" font-family="Caveat,cursive" transform="rotate(-8 270 190)">you</text>
+  </symbol>
+
+  <symbol id="daisy" viewBox="-50 -50 100 100" overflow="visible">
+    <g fill="#fffdf6" stroke="#e6dcc4"><ellipse rx="8" ry="46"/><ellipse rx="8" ry="46" transform="rotate(30)"/><ellipse rx="8" ry="46" transform="rotate(60)"/><ellipse rx="8" ry="46" transform="rotate(90)"/><ellipse rx="8" ry="46" transform="rotate(120)"/><ellipse rx="8" ry="46" transform="rotate(150)"/></g>
+    <circle r="15" fill="#f0b323"/><circle r="9" fill="#d98f10"/>
+  </symbol>
+  <symbol id="goldstar" viewBox="-50 -50 100 100" overflow="visible">
+    <path d="M0-48L9-17 34-34 17-9 48 0 17 9 34 34 9 17 0 48-9 17-34 34-17 9-48 0-17-9-34-34-9-17z" fill="url(#gold)" stroke="#9a6b16"/>
+    <circle r="9" fill="#fff0ae"/>
+  </symbol>
+  <symbol id="redstar" viewBox="-50 -50 100 100" overflow="visible">
+    <path d="M0-48L10-17 42-24 20 0 42 24 10 17 0 48-10 17-42 24-20 0-42-24-10-17z" fill="#9b2335"/>
+    <path d="M0-48V48M-42-24L42 24M-42 24L42-24" stroke="#e5838f" stroke-width="2"/>
+  </symbol>
+  <symbol id="leaves" viewBox="0 0 120 120" overflow="visible">
+    <path d="M10 115Q50 80 95 15" stroke="#4f6b35" stroke-width="4" fill="none"/>
+    <g fill="#6c8c46"><path d="M35 90q-35-5-30-30 28 0 30 30"/><path d="M45 80q35 8 45-18-30-10-45 18"/><path d="M62 57q-32-12-22-35 27 7 22 35"/><path d="M72 45q32 5 43-20-30-8-43 20"/><path d="M92 20q-12-25 10-32 14 18-10 32"/></g>
+  </symbol>
+  <symbol id="ribbon" viewBox="0 0 100 300" preserveAspectRatio="none" overflow="visible">
+    <path d="M45 0C100 55 5 95 55 150S20 240 70 300L40 292 20 300C-10 235 60 205 25 150S65 55 12 6z" fill="#e8a9ba"/>
+    <path d="M32 3C80 55-5 100 40 150S5 240 45 292" stroke="#fbd9e1" stroke-width="7" fill="none"/>
+  </symbol>
+  <symbol id="bouquet" viewBox="0 0 240 300" overflow="visible">
+    <g stroke="#5d7c3e" stroke-width="4" fill="none"><path d="M60 295Q70 180 45 80M70 295Q95 170 110 40M80 295Q120 190 170 65M85 295Q150 220 205 130"/></g>
+    <g fill="#789a52"><path d="M80 200q-50-10-55-50 45 5 55 50"/><path d="M105 190q50-5 62-48-48 0-62 48"/></g>
+    <g fill="#d9df6a"><circle cx="45" cy="75" r="22"/><circle cx="25" cy="92" r="15"/><circle cx="65" cy="95" r="17"/></g>
+    <g fill="#e86a9c"><circle cx="110" cy="40" r="17"/><circle cx="133" cy="55" r="13"/><circle cx="92" cy="60" r="12"/><circle cx="170" cy="68" r="19"/><circle cx="190" cy="88" r="13"/><circle cx="150" cy="95" r="12"/></g>
+    <g fill="#5f5fb0"><circle cx="207" cy="130" r="18"/><circle cx="224" cy="148" r="12"/><circle cx="185" cy="143" r="12"/></g>
+    <g fill="#fff3a8"><circle cx="45" cy="75" r="5"/><circle cx="110" cy="40" r="4"/><circle cx="170" cy="68" r="5"/><circle cx="207" cy="130" r="4"/></g>
+  </symbol>
+  <symbol id="charm" viewBox="0 0 100 150" overflow="visible">
+    <circle cx="50" cy="20" r="14" fill="none" stroke="url(#metal)" stroke-width="6"/><path d="M50 34v18" stroke="url(#metal)" stroke-width="5"/>
+    <path d="M50 48l15 30 33 5-24 23 6 33-30-16-30 16 6-33L2 83l33-5z" fill="#d8c8a4" stroke="#9d8b66" stroke-width="3"/>
+    <text x="50" y="108" text-anchor="middle" font-size="15" fill="#6b5a3a" font-family="Georgia">forever</text>
+  </symbol>
+  <symbol id="bow" viewBox="0 0 400 300" overflow="visible">
+    <g stroke="#48484d" stroke-width="2" fill="#17171a">
+      <path d="M185 150L75 265l40-4 14 34 80-135zM215 150l110 115-40-4-14 34-80-135z"/>
+      <path d="M200 145C130 40 20 20 15 85s75 120 185 75zM200 145C270 40 380 20 385 85s-75 120-185 75z"/>
+      <path d="M185 145C130 95 65 70 55 105s45 70 130 48zM215 145c55-50 120-75 130-40s-45 70-130 48z" fill="#2d2d31"/>
+      <rect x="170" y="122" width="60" height="55" rx="18" fill="#222226"/>
+    </g>
+  </symbol>
+</defs>
+</svg>
+
+<main id="stage">
+
+<!-- ========== BOX + LID ========== -->
+<section class="page active" id="boxPage">
+  <div class="tray"></div>
+
+  <!-- torn love-note paper -->
+  <svg class="a shadow" style="left:680px;top:145px;width:350px;height:395px;rotate:5deg" viewBox="0 0 390 440">
+    <path d="M20 15l50 8 45-14 60 12 55-15 50 14 90-6-8 80 18 60-14 70 12 80-10 85-55 18-60-12-70 20-55-16-90 10 8-90-16-70 12-80-14-70z" fill="#f7efdf"/>
+    <g font-family="Caveat,cursive" font-size="25" fill="#8b7468" opacity=".8"><text x="40" y="60">you are my favorite</text><text x="35" y="100">hello and my hardest</text><text x="45" y="140">goodbye. in every</text><text x="38" y="180">lifetime, I would</text><text x="48" y="220">still choose you,</text><text x="40" y="260">mahal kita, today,</text><text x="46" y="300">tomorrow and</text><text x="38" y="340">all the days after.</text></g>
+  </svg>
+
+  <svg class="a shadow" style="left:930px;top:80px;width:115px;height:115px"><use href="#leaves"/></svg>
+  <svg class="a shadow" style="left:228px;top:215px;width:92px;height:92px"><use href="#daisy"/></svg>
+  <svg class="a shadow" style="left:625px;top:555px;width:62px;height:70px;rotate:20deg"><use href="#daisy"/></svg>
+  <svg class="a shadow" style="left:600px;top:86px;width:62px;height:62px"><use href="#daisy"/></svg>
+  <svg class="a shadow" style="left:992px;top:325px;width:62px;height:95px;rotate:14deg;z-index:6"><use href="#charm"/></svg>
+  <svg class="a shadow twinkle" style="left:1000px;top:570px;width:55px;height:55px"><use href="#goldstar"/></svg>
+  <svg class="a shadow" style="left:245px;top:565px;width:58px;height:58px"><use href="#redstar"/></svg>
+
+  <!-- earphones -->
+  <svg class="a shadow" style="left:490px;top:88px;width:190px;height:290px;z-index:4;pointer-events:none" viewBox="0 0 330 470" fill="none">
+    <path d="M95 45C75 150 130 190 140 270C150 330 20 320 40 410C60 480 190 430 150 360M150 55C180 150 90 200 140 270" stroke="#fff" stroke-width="5"/>
+    <g fill="#fff"><ellipse cx="92" cy="38" rx="17" ry="22" transform="rotate(-20 92 38)"/><ellipse cx="150" cy="45" rx="17" ry="22" transform="rotate(20 150 45)"/></g>
+  </svg>
+
+  <button class="a item shadow" data-go="award" style="left:258px;top:105px;width:222px;rotate:-12deg" aria-label="Your award">
+    <svg viewBox="0 0 260 360"><use href="#trophy"/></svg><span class="tip">Your award</span>
+  </button>
+  <button class="a item shadow" data-go="memoriesPage" style="left:710px;top:115px;width:300px;rotate:13deg" aria-label="Our memories">
+    <svg viewBox="0 0 340 230"><use href="#camera"/></svg><span class="tip">Our memories</span>
+  </button>
+  <button class="a item shadow" data-go="songsPage" style="left:330px;top:446px;width:270px;rotate:-5deg" aria-label="Our songs">
+    <svg viewBox="0 0 300 190"><use href="#tape"/></svg><span class="tip">Our songs</span>
+  </button>
+  <button class="a item shadow" data-go="letterPage" style="left:705px;top:408px;width:290px;rotate:6deg" aria-label="A letter for you">
+    <svg viewBox="0 0 340 230"><use href="#envelope"/></svg><span class="tip">A letter for you</span>
+  </button>
+
+  <div class="a shadow script" style="left:520px;top:345px;z-index:6;rotate:8deg;background:#fffaf0;padding:4px 18px;font-size:24px;font-weight:700">love coupon ♡</div>
+
+  <button id="lid" aria-label="Open your gift">
+    <span class="ribbon v"></span><span class="ribbon h"></span>
+    <svg class="a shadow float" style="left:228px;top:172px;width:440px;height:330px;z-index:3" viewBox="0 0 400 300"><use href="#bow"/></svg>
+    <span class="a" style="left:40px;top:34px;font-size:38px;color:#7a4220">☆ ✦<br>&nbsp; ☆</span>
+    <span class="a" style="right:44px;top:34px;font-size:38px;color:#7a4220">✦ ☆<br>☆</span>
+    <span class="a" style="left:40px;bottom:34px;font-size:38px;color:#7a4220">☆<br>✦ ☆</span>
+    <span class="a" style="right:44px;bottom:34px;font-size:38px;color:#7a4220">&nbsp; ☆<br>☆ ✦</span>
+  </button>
+  <p id="hint">Click to open</p>
+</section>
+
+<!-- ========== CERTIFICATE ========== -->
+<section class="page" id="award">
+  <button class="back" data-go="boxPage">← The Box</button>
+  <div class="paper" style="left:170px;top:45px;width:880px;height:630px"></div>
+  <svg class="a" style="left:250px;top:130px;width:700px;height:500px;opacity:.13" viewBox="0 0 120 120"><use href="#leaves"/></svg>
+  <h1 class="title" style="top:90px;left:-70px;font-family:'Playfair Display',serif;font-size:60px">World's Best Girlfriend</h1>
+  <p class="line" style="top:220px">THIS AWARD IS PRESENTED TO :</p>
+  <p class="line" id="herName" style="top:290px;font-size:54px;font-weight:700;color:#8e2434"></p>
+  <p class="line" style="top:390px">FOR BEING A VERY CARING<br>AND LOVING PARTNER &lt;3</p>
+  <div class="polaroid" style="left:55px;top:215px;width:225px;height:240px;rotate:-6deg"><img src="her.jpg" alt="Her photo"><span>my girl ♡</span></div>
+  <svg class="a" style="left:1040px;top:250px;width:110px;height:430px" viewBox="0 0 100 300" preserveAspectRatio="none"><use href="#ribbon"/></svg>
+  <svg class="a shadow float" style="left:875px;top:260px;width:300px" viewBox="0 0 260 360"><use href="#trophy"/></svg>
+  <svg class="a shadow" style="left:505px;top:500px;width:140px;height:170px" viewBox="0 0 140 170">
+    <path d="M45 90L25 165l25-12 18 17 12-75zM95 90l20 75-25-12-18 17-12-75z" fill="url(#gold)"/>
+    <circle cx="70" cy="65" r="58" fill="url(#gold)" stroke="#c99325" stroke-width="9" stroke-dasharray="8 7"/><circle cx="70" cy="65" r="38" fill="url(#gold)" stroke="#fff0ae" stroke-width="3"/>
+    <text x="70" y="79" text-anchor="middle" font-size="40" fill="#8e2434">♥</text>
+  </svg>
+  <svg class="a shadow twinkle" style="left:110px;top:85px;width:100px;height:100px"><use href="#goldstar"/></svg>
+  <svg class="a shadow twinkle" style="left:1050px;top:130px;width:110px;height:110px;animation-delay:-1s"><use href="#goldstar"/></svg>
+  <svg class="a shadow twinkle" style="left:100px;top:520px;width:90px;height:90px;animation-delay:-2s"><use href="#goldstar"/></svg>
+  <svg class="a shadow twinkle" style="left:1140px;top:590px;width:90px;height:90px"><use href="#goldstar"/></svg>
+</section>
+
+<!-- ========== SONGS ========== -->
+<section class="page" id="songsPage">
+  <button class="back" data-go="boxPage">← The Box</button>
+  <h1 class="title" style="top:48px;left:-90px">Songs that remind me of you</h1>
+  <div class="disc a shadow" id="bigDisc" style="left:880px;top:120px;width:570px;height:570px"></div>
+  <svg class="a shadow float" style="left:830px;top:340px;width:400px;rotate:-12deg" viewBox="0 0 300 190"><use href="#tape"/></svg>
+  <svg class="a shadow" style="left:790px;top:170px;width:450px;height:520px;pointer-events:none" viewBox="0 0 450 520" fill="none">
+    <path d="M340 45C420 200 380 380 220 420C80 460 20 330 110 300C230 260 250 470 400 480" stroke="#fff" stroke-width="5"/>
+    <ellipse cx="335" cy="36" rx="24" ry="31" fill="#fff" transform="rotate(-30 335 36)"/>
+  </svg>
+  <div id="songList"></div>
+  <svg class="a twinkle" style="left:55px;top:90px;width:60px;height:60px"><use href="#redstar"/></svg>
+  <svg class="a twinkle" style="left:1030px;top:70px;width:70px;height:70px;animation-delay:-1s"><use href="#redstar"/></svg>
+  <svg class="a twinkle" style="left:785px;top:590px;width:46px;height:46px;animation-delay:-2s"><use href="#redstar"/></svg>
+</section>
+
+<!-- ========== MEMORIES ========== -->
+<section class="page" id="memoriesPage">
+  <button class="back" data-go="boxPage">← The Box</button>
+  <svg class="a" style="left:355px;top:110px;width:100px;height:610px" viewBox="0 0 100 300" preserveAspectRatio="none"><use href="#ribbon"/></svg>
+  <svg class="a" style="left:825px;top:110px;width:100px;height:610px" viewBox="0 0 100 300" preserveAspectRatio="none"><use href="#ribbon"/></svg>
+  <h1 class="title" style="top:30px">My favourite memories with you</h1>
+
+  <div class="polaroid" style="left:75px;top:135px;width:270px;height:330px;rotate:-4deg"><img src="da.jpg" alt="Hatid kita"><span>Hatid kita ♡</span></div>
+  <p class="msg" data-msg="0" style="left:40px;top:488px"></p>
+
+  <p class="msg" data-msg="1" style="left:470px;top:127px"></p>
+  <div class="polaroid" style="left:510px;top:392px;width:260px;height:305px;rotate:3deg"><img src="gan.jpg" alt="Salamat sa libre"><span>Salamat sa libre ♡</span></div>
+
+  <div class="polaroid" style="left:935px;top:140px;width:270px;height:330px;rotate:4deg"><img src="so.jpg" alt="Sinamahan kita"><span>Sinamahan kita ♡</span></div>
+  <p class="msg" data-msg="2" style="left:900px;top:495px"></p>
+
+  <svg class="a shadow float" style="left:270px;top:100px;width:155px;rotate:14deg" viewBox="0 0 340 230"><use href="#camera"/></svg>
+  <svg class="a shadow" style="left:300px;top:200px;width:70px;height:70px"><use href="#daisy"/></svg>
+  <svg class="a shadow" style="left:1120px;top:25px;width:80px;height:80px"><use href="#daisy"/></svg>
+  <svg class="a shadow float" style="left:838px;top:420px;width:80px;height:125px;rotate:-10deg"><use href="#charm"/></svg>
+  <svg class="a twinkle" style="left:45px;top:80px;width:65px;height:65px"><use href="#redstar"/></svg>
+  <svg class="a twinkle" style="left:1215px;top:250px;width:60px;height:60px;animation-delay:-1s"><use href="#redstar"/></svg>
+  <svg class="a twinkle" style="left:420px;top:540px;width:55px;height:55px;animation-delay:-2s"><use href="#redstar"/></svg>
+</section>
+
+<!-- ========== LETTER ========== -->
+<section class="page" id="letterPage">
+  <button class="back" data-go="boxPage">← The Box</button>
+  <svg class="a shadow" style="left:960px;top:110px;width:270px;height:340px;rotate:12deg" viewBox="0 0 240 300"><use href="#bouquet"/></svg>
+  <div class="paper" id="card">
+    <p id="letterText"></p>
+    <div class="stamp" style="left:605px;top:45px;width:180px;height:225px;rotate:4deg"><img src="love.jpg" alt="Love"></div>
+    <svg class="a" style="left:492px;top:70px;width:120px;height:120px;rotate:-14deg" viewBox="0 0 120 120" fill="none" stroke="#b8707c">
+      <circle cx="60" cy="60" r="55" stroke-width="3"/><circle cx="60" cy="60" r="37"/>
+      <path id="ring" d="M60 14a46 46 0 1 1-.1 0" stroke="none"/><text font-size="12" fill="#b8707c" stroke="none"><textPath href="#ring">SPECIAL DELIVERY • SPECIAL DELIVERY •</textPath></text>
+      <text x="60" y="72" text-anchor="middle" font-size="34" fill="#b8707c" stroke="none">♥</text>
+    </svg>
+    <span class="a script" style="left:290px;bottom:20px;font-size:42px;opacity:.6;rotate:-9deg">My Love ♡</span>
+    <span class="a" style="left:510px;top:320px;width:160px;border-top:2px solid #d3c1a0;box-shadow:0 42px 0 -0px #d3c1a0"></span>
+  </div>
+  <div class="stamp" style="left:65px;top:175px;width:155px;height:185px;rotate:-6deg;z-index:3"><img src="soo.jpg" alt="Photo of us"></div>
+  <div class="stamp" style="left:75px;top:380px;width:155px;height:185px;rotate:5deg;z-index:3"><img src="pretty.jpg" alt="Pretty"></div>
+  <button class="a shadow" id="mailButton" aria-label="Open for flowers"><svg viewBox="0 0 340 230"><use href="#envelope"/></svg></button>
+  <svg class="a shadow" style="left:140px;top:80px;width:110px;height:110px;z-index:4"><use href="#leaves"/></svg>
+  <svg class="a shadow" style="left:195px;top:560px;width:80px;height:80px;z-index:4"><use href="#daisy"/></svg>
+  <svg class="a shadow twinkle" style="left:1180px;top:390px;width:70px;height:70px"><use href="#redstar"/></svg>
+  <p id="openMe">open me ♡</p>
+  <div id="flowers">
+    <div class="inner">
+      <h2>These flowers are for you</h2>
+      <svg id="bouquetArt" viewBox="0 0 400 450" role="img" aria-label="Flower bouquet">
+        <defs>
+    <!-- wobble filters -->
+    <filter id="sketch-0"><feTurbulence baseFrequency="0.05" numOctaves="3" seed="0" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.5"/></filter>
+    <filter id="sketch-1"><feTurbulence baseFrequency="0.05" numOctaves="3" seed="1" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.5"/></filter>
+    <filter id="sketch-2"><feTurbulence baseFrequency="0.05" numOctaves="3" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.5"/></filter>
+    <filter id="sketch-3"><feTurbulence baseFrequency="0.05" numOctaves="3" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.5"/></filter>
+    <filter id="sketch-4"><feTurbulence baseFrequency="0.05" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.5"/></filter>
+
+    <!-- watercolour bleed for the washes -->
+    <filter id="bleed" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="22" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="3"/>
+    </filter>
+
+    <!-- gradients (petal drawn base at bottom, tip at top) -->
+    <linearGradient id="gRose" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#fff0e3"/><stop offset=".45" stop-color="#f7b5bd"/><stop offset="1" stop-color="#df5f7e"/>
+    </linearGradient>
+    <linearGradient id="gRoseLight" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#fff6ec"/><stop offset=".6" stop-color="#fbd0d0"/><stop offset="1" stop-color="#ee94a8"/>
+    </linearGradient>
+    <linearGradient id="gPeach" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#fff3d6"/><stop offset=".5" stop-color="#ffc79a"/><stop offset="1" stop-color="#f58f6b"/>
+    </linearGradient>
+    <linearGradient id="gPeachLight" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#fffaea"/><stop offset="1" stop-color="#ffd9b8"/>
+    </linearGradient>
+    <linearGradient id="gLav" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#f4eefc"/><stop offset=".5" stop-color="#c9b8ee"/><stop offset="1" stop-color="#8f78cf"/>
+    </linearGradient>
+    <linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7fa68a"/><stop offset="1" stop-color="#bfd8b4"/>
+    </linearGradient>
+    <linearGradient id="gLeaf2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5f8f93"/><stop offset="1" stop-color="#a9d0c4"/>
+    </linearGradient>
+    <radialGradient id="gCenter" cx=".4" cy=".35" r=".8">
+      <stop offset="0" stop-color="#fff2a8"/><stop offset=".6" stop-color="#f2b84b"/><stop offset="1" stop-color="#d98a2b"/>
+    </radialGradient>
+
+    <!-- petal shapes -->
+    <path id="petalShape" d="M0,0 C-22,-10 -24,-48 0,-66 C24,-48 22,-10 0,0Z"/>
+    <path id="petalPoint" d="M0,0 C-15,-12 -17,-42 0,-70 C17,-42 15,-12 0,0Z"/>
+    <path id="vein" d="M0,-6 C1,-22 -1,-40 0,-54" fill="none"/>
+
+    <!-- flower 1: layered rose -->
+    <g id="bloomRose" stroke="#465b78" stroke-width="1.3" stroke-linejoin="round">
+      <g fill="url(#gRoseLight)">
+        <use href="#petalShape" transform="rotate(15)"/><use href="#petalShape" transform="rotate(45)"/>
+        <use href="#petalShape" transform="rotate(75)"/><use href="#petalShape" transform="rotate(105)"/>
+        <use href="#petalShape" transform="rotate(135)"/><use href="#petalShape" transform="rotate(165)"/>
+        <use href="#petalShape" transform="rotate(195)"/><use href="#petalShape" transform="rotate(225)"/>
+        <use href="#petalShape" transform="rotate(255)"/><use href="#petalShape" transform="rotate(285)"/>
+        <use href="#petalShape" transform="rotate(315)"/><use href="#petalShape" transform="rotate(345)"/>
+      </g>
+      <g fill="url(#gRose)">
+        <use href="#petalShape" transform="rotate(0) scale(.78)"/><use href="#petalShape" transform="rotate(45) scale(.78)"/>
+        <use href="#petalShape" transform="rotate(90) scale(.78)"/><use href="#petalShape" transform="rotate(135) scale(.78)"/>
+        <use href="#petalShape" transform="rotate(180) scale(.78)"/><use href="#petalShape" transform="rotate(225) scale(.78)"/>
+        <use href="#petalShape" transform="rotate(270) scale(.78)"/><use href="#petalShape" transform="rotate(315) scale(.78)"/>
+      </g>
+      <g fill="none" stroke-width=".7" opacity=".7">
+        <use href="#vein" transform="rotate(0) scale(.78)"/><use href="#vein" transform="rotate(90) scale(.78)"/>
+        <use href="#vein" transform="rotate(180) scale(.78)"/><use href="#vein" transform="rotate(270) scale(.78)"/>
+        <use href="#vein" transform="rotate(45) scale(.78)"/><use href="#vein" transform="rotate(135) scale(.78)"/>
+        <use href="#vein" transform="rotate(225) scale(.78)"/><use href="#vein" transform="rotate(315) scale(.78)"/>
+      </g>
+      <g fill="url(#gRose)" opacity=".95">
+        <use href="#petalShape" transform="rotate(22) scale(.42)"/><use href="#petalShape" transform="rotate(112) scale(.42)"/>
+        <use href="#petalShape" transform="rotate(202) scale(.42)"/><use href="#petalShape" transform="rotate(292) scale(.42)"/>
+      </g>
+      <circle r="9" fill="url(#gCenter)"/>
+      <g fill="#c9762a" stroke="none">
+        <circle cx="0" cy="-5" r="1.1"/><circle cx="4.5" cy="-2" r="1.1"/><circle cx="3" cy="4" r="1.1"/>
+        <circle cx="-3" cy="4" r="1.1"/><circle cx="-4.5" cy="-2" r="1.1"/><circle cx="0" cy="0" r="1.2"/>
+      </g>
+    </g>
+
+    <!-- flower 2: peach daisy-ish -->
+    <g id="bloomPeach" stroke="#465b78" stroke-width="1.4" stroke-linejoin="round">
+      <g fill="url(#gPeachLight)">
+        <use href="#petalPoint" transform="rotate(0)"/><use href="#petalPoint" transform="rotate(36)"/>
+        <use href="#petalPoint" transform="rotate(72)"/><use href="#petalPoint" transform="rotate(108)"/>
+        <use href="#petalPoint" transform="rotate(144)"/><use href="#petalPoint" transform="rotate(180)"/>
+        <use href="#petalPoint" transform="rotate(216)"/><use href="#petalPoint" transform="rotate(252)"/>
+        <use href="#petalPoint" transform="rotate(288)"/><use href="#petalPoint" transform="rotate(324)"/>
+      </g>
+      <g fill="url(#gPeach)">
+        <use href="#petalPoint" transform="rotate(18) scale(.74)"/><use href="#petalPoint" transform="rotate(54) scale(.74)"/>
+        <use href="#petalPoint" transform="rotate(90) scale(.74)"/><use href="#petalPoint" transform="rotate(126) scale(.74)"/>
+        <use href="#petalPoint" transform="rotate(162) scale(.74)"/><use href="#petalPoint" transform="rotate(198) scale(.74)"/>
+        <use href="#petalPoint" transform="rotate(234) scale(.74)"/><use href="#petalPoint" transform="rotate(270) scale(.74)"/>
+        <use href="#petalPoint" transform="rotate(306) scale(.74)"/><use href="#petalPoint" transform="rotate(342) scale(.74)"/>
+      </g>
+      <circle r="11" fill="url(#gCenter)"/>
+      <g fill="#c9762a" stroke="none">
+        <circle cx="0" cy="-6" r="1.2"/><circle cx="5.5" cy="-2" r="1.2"/><circle cx="3.5" cy="5" r="1.2"/>
+        <circle cx="-3.5" cy="5" r="1.2"/><circle cx="-5.5" cy="-2" r="1.2"/><circle cx="0" cy="0" r="1.3"/>
+      </g>
+    </g>
+
+    <!-- flower 3: lavender tulip-like star -->
+    <g id="bloomLav" stroke="#465b78" stroke-width="1.3" stroke-linejoin="round">
+      <g fill="url(#gLav)">
+        <use href="#petalPoint" transform="rotate(0)"/><use href="#petalPoint" transform="rotate(51)"/>
+        <use href="#petalPoint" transform="rotate(103)"/><use href="#petalPoint" transform="rotate(154)"/>
+        <use href="#petalPoint" transform="rotate(206)"/><use href="#petalPoint" transform="rotate(257)"/>
+        <use href="#petalPoint" transform="rotate(309)"/>
+      </g>
+      <g fill="url(#gRoseLight)">
+        <use href="#petalShape" transform="rotate(25) scale(.55)"/><use href="#petalShape" transform="rotate(77) scale(.55)"/>
+        <use href="#petalShape" transform="rotate(128) scale(.55)"/><use href="#petalShape" transform="rotate(180) scale(.55)"/>
+        <use href="#petalShape" transform="rotate(231) scale(.55)"/><use href="#petalShape" transform="rotate(283) scale(.55)"/>
+        <use href="#petalShape" transform="rotate(334) scale(.55)"/>
+      </g>
+      <circle r="8" fill="url(#gCenter)"/>
+    </g>
+
+    <!-- leaf shapes -->
+    <g id="leafShape">
+      <path d="M0,0 C12,-18 44,-22 70,-4 C46,16 14,18 0,0Z" stroke="#465b78" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M2,0 C24,-3 46,-4 66,-4" fill="none" stroke="#465b78" stroke-width=".8"/>
+      <path d="M20,-2 L32,-11 M32,-3 L46,-12 M20,-1 L30,8 M32,-3 L44,7" fill="none" stroke="#465b78" stroke-width=".6" opacity=".7"/>
+    </g>
+  </defs>
+      </svg>
+      <p class="side" style="left:60px;top:300px">Mga bulaklak na<br>hindi malalanta ♡</p>
+      <p class="side" style="right:60px;top:300px">Mahal na<br>mahal kita ❤️</p>
+      <div id="petals"></div>
+      <button id="closeFlowers">← Back to letter</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<audio id="bg" src="body.mp4" loop preload="auto"></audio>
+<audio id="song" preload="none"></audio>
+
+<script>
+/* ===================== EDIT HERE ===================== */
+const HER_NAME = "My Love";   // her name on the certificate
+
+const SONGS = [
+  { picture: "drop.jpg",   file: "dead.mp4",     title: "Drop Dead" },
+  { picture: "naii.jpg",   file: "naiilang.mp4", title: "Naiilang" },
+  { picture: "stupid.jpg", file: "song.mp4",    title: "Stupid Song" },
+  { picture: "oceans.jpg", file: "engines.mp4",   title: "Oceans and Engines" }
+];
+
+const MESSAGES = [
+  "Araw-araw kitang ihahatid basta ang mahalaga sa akin ay ligtas kang makauwi, dahil kahit gaano ako kapagod, hinding-hindi ako magsasawang alagaan at samahan ka. ❤️",
+  "Salamat sa araw-araw na libre at sa mga simpleng bagay na ginagawa mo para sa akin, kahit alam kong minsan gipit din ako, hindi mo pa rin ako pinaparamdam na pabigat ako. Sobrang naa-appreciate ko lahat ng efforts mo, mahal na mahal kita. ❤️",
+  "Sinamahan kita dahil gusto kong makita kang masaya, dahil para sa akin, worth it lahat ng pagod at effort basta makita kitang natutupad ang mga bagay na nagpapasaya sa'yo. ❤️"
+];
+
+const LETTER = "Ikaw ang pinakamahalagang tao sa buhay ko, at araw-araw pipiliin kitang mahalin, alagaan, at pasayahin sa abot ng aking makakaya. Sana sa lahat ng araw na darating, ako pa rin ang makakasama mo sa pag-abot ng mga pangarap mo at sa pagbuo ng masayang buhay nating dalawa. ❤️";
+
+/* ===================== APP ===================== */
+const $ = id => document.getElementById(id);
+const bg = $("bg"), song = $("song");
+let typing = null;
+bg.volume = 0.45;
+$("herName").textContent = HER_NAME;
+document.querySelectorAll("[data-msg]").forEach(p => p.textContent = MESSAGES[p.dataset.msg]);
+
+function fit() {
+  document.documentElement.style.setProperty("--s", Math.min(innerWidth / 1280, innerHeight / 720));
+}
+addEventListener("resize", fit);
+fit();
+
+function playBackground() { bg.play().catch(() => {}); }
+
+function stopSong() {
+  song.pause();
+  song.removeAttribute("src");
+  document.querySelectorAll(".song").forEach(s => s.classList.remove("playing"));
+  $("bigDisc").style.animation = "";
+}
+
+function show(id) {
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === id));
+  clearInterval(typing);
+  $("flowers").classList.remove("show");
+  if (id !== "songsPage" && song.getAttribute("src")) { stopSong(); playBackground(); }
+  if (id === "letterPage") typeLetter();
+}
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => show(b.dataset.go)));
+
+/* open the gift: lid flies away, music starts */
+$("lid").addEventListener("click", () => {
+  $("lid").classList.add("open");
+  $("lid").disabled = true;
+  $("hint").remove();
+  playBackground();
+  burst(innerWidth / 2, innerHeight / 2, 60);
+});
+
+/* songs: sound only */
+SONGS.forEach((data, i) => {
+  const card = document.createElement("button");
+  card.className = "song";
+  card.style.left = 80 + (i % 2) * 400 + "px";
+  card.style.top = 175 + Math.floor(i / 2) * 195 + "px";
+  card.innerHTML = `<img class="art" src="${data.picture}" alt=""><span class="disc"></span>
+    <span class="info"><b>${data.title}</b><small>tap to play ♪</small></span>`;
+  card.addEventListener("click", () => {
+    if (card.classList.contains("playing")) { stopSong(); playBackground(); return; }
+    stopSong();
+    bg.pause();
+    song.src = data.file;
+    card.classList.add("playing");
+    $("bigDisc").style.animation = "spin 5s linear infinite";
+    song.play().catch(error => {
+      if (error.name === "AbortError") return;   // switched songs quickly
+      card.classList.remove("playing");
+      playBackground();
+    });
+  });
+  $("songList").appendChild(card);
+});
+song.addEventListener("ended", () => { stopSong(); playBackground(); });
+
+/* letter types itself */
+function typeLetter() {
+  const letters = Array.from(LETTER);
+  let i = 0;
+  $("letterText").textContent = "";
+  typing = setInterval(() => {
+    $("letterText").textContent += letters[i++];
+    if (i >= letters.length) clearInterval(typing);
+  }, 30);
+}
+
+/* ---------- flower bouquet ---------- */
+(function buildBouquet() {
+  const ink = 'stroke="#465b78"';
+  // [x, y, size, type] : back flowers first
+  const flowers = [
+    [200,75,.62,"Lav"], [125,98,.66,"Peach"], [278,100,.66,"Rose"],
+    [72,158,.58,"Rose"], [330,160,.58,"Lav"], [168,140,.74,"Rose"], [244,150,.72,"Peach"],
+    [112,198,.72,"Lav"], [292,204,.72,"Rose"], [205,215,.95,"Rose"], [140,258,.6,"Peach"], [265,262,.6,"Peach"]
+  ];
+  let art = "";
+  // leaves around the edge
+  [[110,250,200,1.2],[290,250,-20,1.2],[100,200,170,1],[300,195,10,1],[130,130,225,1],[270,130,-45,1],[200,130,-90,1.1],[120,285,155,1],[280,285,25,1]]
+    .forEach(([x,y,r,k], i) => art += `<use class="fade" href="#leafShape" fill="url(#gLeaf${i % 2 ? 2 : ""})" transform="translate(${x},${y}) rotate(${r}) scale(${k})"/>`);
+  // stems
+  flowers.forEach(([x,y]) => art += `<path class="draw" pathLength="1" d="M${200 + (x - 200) * .1},395 Q200,300 ${x},${y}" fill="none" ${ink} stroke-width="2"/>`);
+  // baby's breath
+  for (let i = 0; i < 70; i++) {
+    const a = i * 2.4, d = 55 + (i * 37) % 100;
+    art += `<circle class="fade" cx="${200 + Math.cos(a) * d * 1.15}" cy="${175 + Math.sin(a) * d * .82}" r="${2 + i % 3}" fill="#fffdf8" ${ink} stroke-width=".5"/>`;
+  }
+  // blooms
+  flowers.forEach(([x,y,k,type], i) => art += `<g transform="translate(${x},${y}) scale(${k})"><g class="bloom" style="animation-delay:${.5 + i * .14}s,${2.5 + i * .2}s"><use href="#bloom${type}"/></g></g>`);
+  // wrapping paper
+  art += `<g class="fade" stroke="#b9808a" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M55,215 L200,300 L170,440 Z" fill="#f3c3cb"/>
+    <path d="M345,215 L200,300 L230,440 Z" fill="#f3c3cb"/>
+    <path d="M78,262 Q140,300 215,300 L232,443 L168,443 Z" fill="#fbe3e4"/>
+    <path d="M322,262 Q260,302 178,306 L168,443 L232,443 Z" fill="#f8d4d9" opacity=".96"/>
+  </g>
+  <g class="fade" fill="#a3293f" stroke="#6f1628" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M195,367 L150,438 L168,434 L176,449 L205,373Z M206,367 L252,438 L234,434 L226,449 L196,373Z"/>
+    <path d="M200,364 C165,325 118,335 128,365 S178,395 200,370 C222,395 262,395 272,365 S235,325 200,364Z"/>
+    <rect x="187" y="353" width="26" height="28" rx="9"/>
+  </g>`;
+  $("bouquetArt").insertAdjacentHTML("beforeend", art);
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement("span");
+    p.className = "petal";
+    p.style.left = Math.random() * 1240 + "px";
+    p.style.opacity = .5 + Math.random() * .5;
+    p.style.animationDuration = 5 + Math.random() * 6 + "s";
+    p.style.animationDelay = -Math.random() * 11 + "s";
+    $("petals").appendChild(p);
+  }
+})();
+$("mailButton").addEventListener("click", () => {
+  $("flowers").classList.add("show");
+  burst(innerWidth / 2, innerHeight / 2, 45);
+});
+$("closeFlowers").addEventListener("click", () => $("flowers").classList.remove("show"));
+
+function burst(x, y, amount) {
+  for (let i = 0; i < amount; i++) {
+    const s = document.createElement("span");
+    s.className = "spark";
+    s.textContent = ["♥", "✦", "✿"][i % 3];
+    s.style.cssText = `left:${x}px;top:${y}px;font-size:${14 + Math.random() * 26}px`;
+    s.style.setProperty("--x", (Math.random() - .5) * 900 + "px");
+    s.style.setProperty("--y", (Math.random() - .5) * 650 + "px");
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 1150);
+  }
+}
+</script>
+</body>
+</html>
